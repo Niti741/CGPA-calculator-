@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AuraGPA | Premium GPA & CGPA Planner</title>
+  <!-- SEO Meta Tags -->
+  <meta name="description" content="Calculate your semester GPA, track cumulative CGPA, customize your grading scale, and simulate future academic goals with the premium AuraGPA planner.">
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Main Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Decorative Blur Circles -->
+  <div class="decor-circle circle-1"></div>
+  <div class="decor-circle circle-2"></div>
+  <div class="decor-circle circle-3"></div>
+
+  <div class="app-container">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon">
+          <i data-lucide="graduation-cap"></i>
+        </div>
+        <div class="brand-text">
+          <h1>AuraGPA</h1>
+          <span>Smart Academic Planner</span>
+        </div>
+      </div>
+
+      <nav class="nav-menu">
+        <button class="nav-btn active" data-tab="dashboard">
+          <i data-lucide="layout-dashboard"></i>
+          <span>Dashboard</span>
+        </button>
+        <button class="nav-btn" data-tab="calculator" id="nav-calc-btn">
+          <i data-lucide="calculator"></i>
+          <span>GPA Calculator</span>
+        </button>
+        <button class="nav-btn" data-tab="simulator">
+          <i data-lucide="sliders"></i>
+          <span>What-If Simulator</span>
+        </button>
+        <button class="nav-btn" data-tab="settings">
+          <i data-lucide="settings"></i>
+          <span>Grade Settings</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="theme-info">
+          <i data-lucide="sun" class="sun-icon"></i>
+          <span>Light Radiant Mode</span>
+        </div>
+        <p class="copyright">&copy; 2026 AuraGPA</p>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      <!-- Header -->
+      <header class="top-header">
+        <div class="header-left">
+          <p class="greeting" id="greeting-text">Hello, Student!</p>
+          <p class="subtitle" id="header-date">Today is Wednesday, July 8, 2026</p>
+        </div>
+        <div class="header-right">
+          <button class="btn btn-secondary" id="btn-import">
+            <i data-lucide="upload"></i>
+            <span>Import</span>
+          </button>
+          <button class="btn btn-secondary" id="btn-export">
+            <i data-lucide="download"></i>
+            <span>Export</span>
+          </button>
+          <button class="btn btn-danger-outline" id="btn-reset">
+            <i data-lucide="rotate-ccw"></i>
+            <span>Reset All</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- TAB Content Container -->
+      <div class="tab-content-container">
+        
+        <!-- 1. DASHBOARD TAB -->
+        <section class="tab-content active" id="dashboard">
+          <div class="dashboard-grid">
+            <!-- Metric Cards -->
+            <div class="metric-card main-cgpa-card">
+              <div class="card-content">
+                <div class="gauge-container">
+                  <svg class="gauge" viewBox="0 0 120 120">
+                    <circle class="gauge-bg" cx="60" cy="60" r="54"></circle>
+                    <circle class="gauge-fill" cx="60" cy="60" r="54" id="cgpa-gauge"></circle>
+                  </svg>
+                  <div class="gauge-text">
+                    <span class="gauge-val" id="cgpa-value">0.00</span>
+                    <span class="gauge-label">CGPA</span>
+                  </div>
+                </div>
+                <div class="gauge-info">
+                  <h3 id="standing-label">Pass Standing</h3>
+                  <p id="standing-sub">Add grades to see standing</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="stats-mini-grid">
+              <div class="metric-card mini">
+                <div class="icon-box blue">
+                  <i data-lucide="award"></i>
+                </div>
+                <div class="mini-content">
+                  <span class="mini-label">Total Credits</span>
+                  <span class="mini-value" id="total-credits-val">0</span>
+                </div>
+              </div>
+
+              <div class="metric-card mini">
+                <div class="icon-box purple">
+                  <i data-lucide="calendar"></i>
+                </div>
+                <div class="mini-content">
+                  <span class="mini-label">Semesters</span>
+                  <span class="mini-value" id="total-semesters-val">0</span>
+                </div>
+              </div>
+
+              <div class="metric-card mini">
+                <div class="icon-box green">
+                  <i data-lucide="trending-up"></i>
+                </div>
+                <div class="mini-content">
+                  <span class="mini-label">Best Semester GPA</span>
+                  <span class="mini-value" id="best-gpa-val">0.00</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Chart Card -->
+            <div class="card chart-card">
+              <div class="card-header">
+                <h2>GPA Progression Trend</h2>
+                <span class="badge blue">Academic Graph</span>
+              </div>
+              <div class="card-body chart-body">
+                <canvas id="gpaTrendChart"></canvas>
+                <div class="empty-chart-state" id="empty-chart-state">
+                  <i data-lucide="bar-chart-3"></i>
+                  <p>Add semester data to see your academic progress trend line</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Recent Semesters List Card -->
+            <div class="card recent-sems-card">
+              <div class="card-header">
+                <h2>Semester Overview</h2>
+                <button class="btn btn-text" id="go-to-calc-btn">
+                  <span>Manage Semesters</span>
+                  <i data-lucide="arrow-right"></i>
+                </button>
+              </div>
+              <div class="card-body">
+                <div class="table-container">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Semester</th>
+                        <th>Courses</th>
+                        <th>Credits</th>
+                        <th>GPA</th>
+                        <th>Status</th>
+                      </tr>
+                    </thead>
+                    <tbody id="dashboard-sem-rows">
+                      <!-- Rendered by JS -->
+                      <tr>
+                        <td colspan="5" class="empty-table-state">No semesters added yet. Click "GPA Calculator" to start!</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. GPA CALCULATOR TAB -->
+        <section class="tab-content" id="calculator">
+          <div class="calc-header-actions">
+            <div>
+              <h2>Academic Semesters</h2>
+              <p class="description">Add semesters, input credits and grades, and watch your GPA calculate automatically.</p>
+            </div>
+            <button class="btn btn-primary" id="btn-add-semester">
+              <i data-lucide="plus"></i>
+              <span>Add Semester</span>
+            </button>
+          </div>
+
+          <div class="semesters-list" id="semesters-container">
+            <!-- Semesters rendered dynamically by JS -->
+            <div class="empty-state-card" id="calculator-empty-state">
+              <div class="empty-icon-wrapper">
+                <i data-lucide="book-open"></i>
+              </div>
+              <h3>Start Your Tracking</h3>
+              <p>Add your first semester to begin calculating your GPA and CGPA. Your data will be auto-saved locally.</p>
+              <button class="btn btn-primary" id="btn-add-semester-empty">
+                <i data-lucide="plus"></i>
+                <span>Add Semester</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. WHAT-IF SIMULATOR TAB -->
+        <section class="tab-content" id="simulator">
+          <div class="section-title">
+            <h2>What-If Simulator</h2>
+            <p class="description">Plan your path to graduation. Set target GPAs or simulate future semesters to see what goals are within reach.</p>
+          </div>
+
+          <div class="simulator-grid">
+            <!-- Left Side: Graduation Goal Planner -->
+            <div class="card simulator-card">
+              <div class="card-header border-bottom">
+                <div class="header-icon-title">
+                  <div class="icon-circle blue">
+                    <i data-lucide="target"></i>
+                  </div>
+                  <div>
+                    <h3>Graduation Target Calculator</h3>
+                    <p class="subtext">Find the average GPA you need to hit your target.</p>
+                  </div>
+                </div>
+              </div>
+              <div class="card-body">
+                <div class="sim-stats-banner">
+                  <div class="banner-stat">
+                    <span class="lbl">Current CGPA</span>
+                    <span class="val" id="sim-curr-cgpa">0.00</span>
+                  </div>
+                  <div class="banner-stat">
+                    <span class="lbl">Current Credits</span>
+                    <span class="val" id="sim-curr-credits">0</span>
+                  </div>
+                </div>
+
+                <form class="sim-form" id="whatif-form" onsubmit="return false;">
+                  <div class="form-group">
+                    <label for="sim-target-gpa">Target Graduation CGPA</label>
+                    <div class="input-wrapper">
+                      <input type="number" id="sim-target-gpa" min="0.01" max="10.0" step="0.01" placeholder="e.g. 3.50">
+                      <span class="input-suffix" id="scale-max-suffix">/ 4.00</span>
+                    </div>
+                  </div>
+
+                  <div class="form-group">
+                    <label for="sim-rem-credits">Remaining Credits to Earn</label>
+                    <div class="input-wrapper">
+                      <input type="number" id="sim-rem-credits" min="1" placeholder="e.g. 45">
+                      <span class="input-suffix">Credits</span>
+                    </div>
+                  </div>
+
+                  <button type="button" class="btn btn-primary w-100" id="btn-calc-target">
+                    <i data-lucide="sparkles"></i>
+                    <span>Calculate Required GPA</span>
+                  </button>
+                </form>
+
+                <div class="sim-result-box hidden" id="sim-result-container">
+                  <h4 class="result-title">Simulation Analysis</h4>
+                  <div class="required-gpa-display">
+                    <span class="req-label">Required Average GPA</span>
+                    <span class="req-value" id="sim-req-gpa-val">3.65</span>
+                  </div>
+
+                  <div class="status-indicator" id="sim-status-indicator">
+                    <span class="status-badge" id="sim-status-badge">Achievable</span>
+                    <p class="status-msg" id="sim-status-desc">You need to maintain an average of 3.65 GPA in your remaining 45 credits to graduate with a 3.50 CGPA.</p>
+                  </div>
+
+                  <div class="progress-bar-container">
+                    <div class="progress-bar-labels">
+                      <span>0.00</span>
+                      <span id="progress-bar-target">Target: 3.50</span>
+                    </div>
+                    <div class="progress-track">
+                      <div class="progress-fill" id="sim-progress-fill"></div>
+                      <div class="progress-marker" id="sim-progress-marker"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Side: Future Semester Simulator -->
+            <div class="card simulator-card">
+              <div class="card-header border-bottom">
+                <div class="header-icon-title">
+                  <div class="icon-circle purple">
+                    <i data-lucide="line-chart"></i>
+                  </div>
+                  <div>
+                    <h3>Future Semester Slider Simulator</h3>
+                    <p class="subtext">Add hypothetical semesters and slide expected GPAs to see immediate CGPA impact.</p>
+                  </div>
+                </div>
+              </div>
+              <div class="card-body flex-column">
+                <div class="slider-simulator-controls">
+                  <div class="sim-stats-banner mb-3">
+                    <div class="banner-stat">
+                      <span class="lbl">Predicted final CGPA</span>
+                      <span class="val text-purple" id="sim-pred-cgpa">0.00</span>
+                    </div>
+                    <div class="banner-stat">
+                      <span class="lbl">Total Predicted Credits</span>
+                      <span class="val" id="sim-pred-credits">0</span>
+                    </div>
+                  </div>
+
+                  <button class="btn btn-secondary btn-sm mb-3" id="btn-add-sim-semester">
+                    <i data-lucide="plus"></i>
+                    <span>Add Simulated Semester</span>
+                  </button>
+
+                  <div class="sim-semester-sliders-list" id="sim-sliders-container">
+                    <!-- Dynamic simulated semesters sliders -->
+                    <div class="empty-sliders-state" id="empty-sliders-state">
+                      <p>Click the button above to add simulated future semesters and adjust expected GPAs via slider controls!</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. GRADE SETTINGS TAB -->
+        <section class="tab-content" id="settings">
+          <div class="section-title">
+            <h2>Grade Settings & Scales</h2>
+            <p class="description">Customize your school's grading system. Setting a scale automatically updates your GPA calculation throughout the planner.</p>
+          </div>
+
+          <div class="settings-grid">
+            <div class="card settings-card select-scale-card">
+              <div class="card-header border-bottom">
+                <h3>Select Grading Scale Template</h3>
+              </div>
+              <div class="card-body">
+                <div class="scale-presets">
+                  <button class="preset-card active" data-scale="scale-4-0">
+                    <span class="preset-name">4.0 Scale</span>
+                    <span class="preset-desc">A=4.0, A-=3.7, B+=3.3, B=3.0...</span>
+                  </button>
+                  <button class="preset-card" data-scale="scale-4-3">
+                    <span class="preset-name">4.3 Scale</span>
+                    <span class="preset-desc">A+=4.3, A=4.0, A-=3.7, B+=3.3...</span>
+                  </button>
+                  <button class="preset-card" data-scale="scale-5-0">
+                    <span class="preset-name">5.0 Scale</span>
+                    <span class="preset-desc">A=5.0, B=4.0, C=3.0, D=2.0...</span>
+                  </button>
+                  <button class="preset-card" data-scale="scale-10-0">
+                    <span class="preset-name">10.0 Scale</span>
+                    <span class="preset-desc">O=10.0, A+=9.0, A=8.0, B+=7.0...</span>
+                  </button>
+                  <button class="preset-card" data-scale="custom">
+                    <span class="preset-name">Custom Scale</span>
+                    <span class="preset-desc">Build your own letter grades & points</span>
+                  </button>
+                </div>
+
+                <div class="scale-meta-options">
+                  <div class="form-group checkbox-group">
+                    <input type="checkbox" id="setting-weight-gpa" checked>
+                    <label for="setting-weight-gpa">
+                      <strong>Weight GPA by course credits</strong>
+                      <span class="sub-label">Recommended. Courses with higher credits affect GPA more.</span>
+                    </label>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Mapping Editor -->
+            <div class="card settings-card mapping-editor-card">
+              <div class="card-header border-bottom justify-between">
+                <h3>Grade Point Mappings</h3>
+                <div class="actions">
+                  <button class="btn btn-secondary btn-sm" id="btn-add-custom-grade" style="display:none;">
+                    <i data-lucide="plus"></i>
+                    <span>Add Grade</span>
+                  </button>
+                  <button class="btn btn-primary btn-sm" id="btn-save-scale">
+                    <i data-lucide="save"></i>
+                    <span>Apply Settings</span>
+                  </button>
+                </div>
+              </div>
+              <div class="card-body">
+                <div class="grade-table-container">
+                  <table class="grade-edit-table">
+                    <thead>
+                      <tr>
+                        <th>Letter Grade</th>
+                        <th>Grade Points</th>
+                        <th class="action-col" id="grade-edit-delete-header" style="display:none;">Action</th>
+                      </tr>
+                    </thead>
+                    <tbody id="grade-mapping-rows">
+                      <!-- Rendered by JS -->
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Import Modal -->
+  <div class="modal-backdrop" id="modal-import">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Import AuraGPA Data</h3>
+        <button class="modal-close-btn" data-close="modal-import">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p class="description">Paste your exported AuraGPA backup JSON code here to restore your semesters, grades, and settings.</p>
+        <div class="form-group">
+          <textarea id="import-json-area" placeholder='{"semesters": [...], "scale": {...}}'></textarea>
+          <div class="validation-message error" id="import-validation-msg"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-close="modal-import">Cancel</button>
+        <button class="btn btn-primary" id="btn-submit-import">Import Data</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification System -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- Custom Scripts -->
+  <script src="app.js"></script>
+</body>
+</html>
